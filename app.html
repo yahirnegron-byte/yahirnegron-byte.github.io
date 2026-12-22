@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RegenPR</title><link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body class="app"><nav><a class="logo" href="index.html">♻️ RegenPR</a><select id="sel" aria-label="Municipio"></select><div id="menu"></div></nav><main></main><dialog></dialog>
+<script src="mapa.js"></script><script src="datos.js"></script><script>
+const q=new URLSearchParams(location.search).get("m"),m=MUNICIPIOS.some(x=>x[0]===q)?q:"Mayagüez",d=DATOS[m];
+const T={dashboard:"Dashboard",proyectos:"Proyectos",tiendas:"Tiendas de Re-Uso",cooperativas:"Cooperativas",ambiente:"Protección Ambiental"};
+const main=document.querySelector("main"),dlg=document.querySelector("dialog");
+const img=(f,a)=>`<div class="img"><img src="img/${f}" alt="${a}"></div>`;
+sel.innerHTML=MUNICIPIOS.map(([n])=>`<option ${n===m?"selected":""}>${n}</option>`).join("");
+sel.onchange=()=>location.href="app.html?m="+encodeURIComponent(sel.value)+location.hash;
+function ver(){
+ const h=location.hash.slice(1),t=T[h]?h:"dashboard";
+ menu.innerHTML=Object.entries(T).map(([k,v])=>`<a href="#${k}" class="${k===t?"on":""}">${v}</a>`).join("")+'<a href="index.html#mapa">Mapa</a>';
+ let c='<p class="c">Información próximamente.</p>';
+ if(d&&t==="dashboard")c=`<div class="grid"><div class="c">Renombre<h3>${d.renombre}</h3></div><div class="c">Gentilicio<h3>${d.gentilicio}</h3></div><div class="c">Población aproximada (${d.ano})<h3>${d.poblacion}</h3></div></div><br><div class="grid"><div class="c">Bandera del Municipio${img(d.bandera,"Bandera")}</div><div class="c">Nivel de pobreza<div class="aro" style="--p:${d.pobreza}">${d.pobreza}%</div></div>${img(d.foto,m)}<div class="c"><h3>Descripción</h3><p>${d.descripcion}</p></div></div>`;
+ if(d&&t==="proyectos")c=`<div class="grid">${Object.entries(d.proyectos).map(([k,l])=>`<div class="col"><b>${k}</b>${l.map(([n,f,x])=>`<div class="c"><h3>${n}</h3>${img(f,n)}<p>${x}</p></div>`).join("")}</div>`).join("")}</div>`;
+ if(d&&t==="tiendas")c=`<input class="buscar" type="search" placeholder="Buscar tienda" aria-label="Buscar tienda"><div class="grid">${d.tiendas.map((s,i)=>`<button class="tienda" data-i="${i}">${img(s.img,s.n)}<b>${s.n}</b><br>${s.r?"★".repeat(Math.floor(s.r))+"☆".repeat(5-Math.floor(s.r))+" "+s.r:"Sin reseñas"}</button>`).join("")}</div>`;
+ main.innerHTML=`<h1>${t==="proyectos"?"Proyectos Regenerativos":T[t]} · ${m}</h1>${c}`;
+}
+main.oninput=e=>document.querySelectorAll(".tienda").forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+main.onclick=e=>{const b=e.target.closest(".tienda");if(!b)return;const s=d.tiendas[b.dataset.i];
+ dlg.innerHTML=`${img(s.img,s.n)}<h2>${s.n}</h2><p>${s.desc||"Descripción próximamente."}</p><p>Teléfono: ${s.tel||"—"}<br>Email: ${s.email||"—"}</p><p>${s.fb?`<a class="btn" href="${s.fb}">Facebook</a> `:""}${s.ig?`<a class="btn o" href="${s.ig}">Instagram</a>`:""}</p><form method="dialog"><button class="btn o">Cerrar</button></form>`;dlg.showModal()};
+onhashchange=ver;ver();
+</script></body></html>
